@@ -9,6 +9,7 @@ import {
   Text,
   TextInput,
   TextStyle,
+  TouchableOpacity,
   View,
   ViewStyle,
 } from "react-native";
@@ -30,7 +31,10 @@ const InputField = ({
   inputStyle?: TextStyle;
   iconStyle?: ImageStyle;
 }) => {
-  const [isFocused, setIsFocused] = useState(false);
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+
+  // Only toggle if this input is meant for passwords
+  const isPasswordField = secureTextEntry;
 
   return (
     <KeyboardAvoidingView
@@ -40,14 +44,6 @@ const InputField = ({
         {label ? (
           <Text style={[styles.label, labelStyle]}>{label}</Text>
         ) : null}
-
-        <View
-          style={[
-            styles.inputContainer,
-            isFocused && styles.inputFocused,
-            containerStyle as ViewStyle,
-          ]}
-        >
           {icon && (
             <Image
               source={icon}
@@ -58,14 +54,30 @@ const InputField = ({
 
           <TextInput
             style={[styles.input, inputStyle as TextStyle]}
-            secureTextEntry={secureTextEntry}
-            // onFocus={() => setIsFocused(true)}
-            // onBlur={() => setIsFocused(false)}
+            secureTextEntry={isPasswordField && !isPasswordVisible}
+            
             placeholderTextColor="#9CA3AF"
             {...props}
           />
+
+          {isPasswordField && (
+            <TouchableOpacity
+              onPress={() => setIsPasswordVisible((prev) => !prev)}
+              activeOpacity={0.7}
+            >
+              <Image
+                source={
+                  isPasswordVisible
+                    ? require("../assets/icons/eye.png") 
+                    : require("../assets/icons/hide.png") 
+                }
+                style={styles.showIcon}
+                resizeMode="contain"
+              />
+            </TouchableOpacity>
+          )}
         </View>
-      </View>
+     
     </KeyboardAvoidingView>
   );
 };
@@ -104,6 +116,12 @@ const styles = StyleSheet.create({
     height: 24,
     marginRight: 10,
     opacity: 0.7,
+  },
+  showIcon: {
+    width: 22,
+    height: 22,
+    marginLeft: 10,
+    opacity: 0.6,
   },
   input: {
     flex: 1,

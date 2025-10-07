@@ -25,6 +25,12 @@ export const icons = {
   star: require("../assets/icons/star.png"),
   target: require("../assets/icons/target.png"),
   to: require("../assets/icons/to.png"),
+  clock: require("../assets/icons/clock.png"),
+  car: require("../assets/icons/car.png"),
+  wallet: require("../assets/icons/wallet.png"),
+  check: require("../assets/icons/check.png"),
+  logout: require("../assets/icons/logout.png"),
+
 };
 
 // Images

@@ -1,15 +1,17 @@
 import OAuth from "@/components/OAuth";
-import { Link } from "expo-router";
-import React, { useState } from "react";
+import { useSignIn } from "@clerk/clerk-expo";
+import { Link, useRouter } from "expo-router";
+import React, { useCallback, useState } from "react";
 import {
+  Alert,
   Dimensions,
   Image,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
   View,
-  KeyboardAvoidingView,
-  Platform,
 } from "react-native";
 import CustomButton from "../../components/CustomButton";
 import InputField from "../../components/InputField";
@@ -20,9 +22,31 @@ const { width, height } = Dimensions.get("window");
 const SignIn = () => {
   const [form, setForm] = useState({ email: "", password: "" });
 
-  const onSignInPress = async () => {
-    // later
-  };
+  const { signIn, setActive, isLoaded } = useSignIn();
+  const router = useRouter();
+
+  const onSignInPress = useCallback(async () => {
+    if (!isLoaded) return;
+
+    try {
+      const signInAttempt = await signIn.create({
+        identifier: form.email,
+        password: form.password,
+      });
+
+      if (signInAttempt.status === "complete") {
+        await setActive({ session: signInAttempt.createdSessionId });
+        router.push(`/(root)/(tabs)/home`);
+      } else {
+        // See https://clerk.com/docs/custom-flows/error-handling for more info on error handling
+        console.log(JSON.stringify(signInAttempt, null, 2));
+        Alert.alert("Error", "Log in failed. Please try again.");
+      }
+    } catch (err: any) {
+      console.log(JSON.stringify(err, null, 2));
+      Alert.alert("Error", err.errors[0].longMessage);
+    }
+  }, [isLoaded, form]);
 
   return (
     <KeyboardAvoidingView
@@ -30,7 +54,7 @@ const SignIn = () => {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
     >
-      <ScrollView 
+      <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
@@ -38,15 +62,17 @@ const SignIn = () => {
       >
         {/* Header */}
         <View style={styles.bannerContainer}>
-          <Image 
-            source={images.signUpCar} 
-            style={styles.bannerImage} 
-            resizeMode="cover" 
+          <Image
+            source={images.signUpCar}
+            style={styles.bannerImage}
+            resizeMode="cover"
           />
           <View style={styles.overlay} />
           <View style={styles.bannerTextContainer}>
             <Text style={styles.bannerTitle}>Welcome Back</Text>
-            <Text style={styles.bannerSubtitle}>Log in to continue your journey</Text>
+            <Text style={styles.bannerSubtitle}>
+              Log in to continue your journey
+            </Text>
           </View>
         </View>
 
@@ -71,10 +97,10 @@ const SignIn = () => {
               value={form.password}
               onChangeText={(value) => setForm({ ...form, password: value })}
             />
-            <CustomButton 
-              title="Sign In" 
-              onPress={onSignInPress} 
-              style={styles.signInButton} 
+            <CustomButton
+              title="Sign In"
+              onPress={onSignInPress}
+              style={styles.signInButton}
             />
           </View>
 
@@ -126,7 +152,7 @@ const styles = StyleSheet.create({
     right: 20,
   },
   bannerTitle: {
-    fontSize: Platform.OS === 'ios' ? 30 : 28,
+    fontSize: Platform.OS === "ios" ? 30 : 28,
     fontWeight: "700",
     color: "#FFFFFF",
   },

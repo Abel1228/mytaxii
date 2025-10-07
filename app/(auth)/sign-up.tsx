@@ -1,36 +1,111 @@
 import OAuth from "@/components/OAuth";
-import { Link } from "expo-router";
+import { useSignUp } from "@clerk/clerk-expo";
+import { Link, router } from "expo-router";
 import React, { useState } from "react";
 import {
   Dimensions,
   Image,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
+  TouchableOpacity,
   View,
-  KeyboardAvoidingView,
-  Platform,
 } from "react-native";
 import CustomButton from "../../components/CustomButton";
 import InputField from "../../components/InputField";
 import { icons, images } from "../../constants";
+import ReactNativeModal from "react-native-modal";
 
 const { width, height } = Dimensions.get("window");
 
 const SignUp = () => {
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const { isLoaded, signUp, setActive } = useSignUp();
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+  });
+  const [verification, setVerification] = useState({
+    state: "default",
+    error: "",
+    code: "",
+  });
 
+  // Handle submission of sign-up form
   const onSignUpPress = async () => {
-    // later
+    if (!isLoaded) return;
+
+    // Start sign-up process using email and password provided
+    try {
+      await signUp.create({
+        emailAddress: form.email,
+        password: form.password,
+      });
+
+      // Send user an email with verification code
+      await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
+
+      // Set 'pendingVerification' to true to display second form
+      // and capture OTP code
+      setVerification({ ...verification, state: "pending" });
+    } catch (err) {
+      // See https://clerk.com/docs/custom-flows/error-handling
+      // for more info on error handling
+      console.error(JSON.stringify(err, null, 2));
+    }
   };
 
+  // Handle submission of verification form
+  const onVerifyPress = async () => {
+    if (!isLoaded) return;
+
+    try {
+      // Use the code the user provided to attempt verification
+      const signUpAttempt = await signUp.attemptEmailAddressVerification({
+        code: verification.code,
+      });
+
+      // If verification was completed, set the session to active
+      // and redirect the user
+      if (signUpAttempt.status === "complete") {
+        // todo create db user
+        await setActive({ session: signUpAttempt.createdSessionId });
+        setVerification({ ...verification, state: "success" });
+        setShowSuccessModal(true);
+      } else {
+        // If the status is not complete, check why. User may need to
+        // complete further steps.
+        setVerification({
+          ...verification,
+          error: "Verification failed. Please try again.",
+          state: "failed",
+        });
+        console.error(JSON.stringify(signUpAttempt, null, 2));
+      }
+    } catch (err: any) {
+      // See https://clerk.com/docs/custom-flows/error-handling
+      // for more info on error handling
+      setVerification({
+        ...verification,
+        error: err.errors[0].longMessage,
+        state: "failed",
+      });
+      console.error(JSON.stringify(err, null, 2));
+    }
+  };
+
+  // Remove the conditional return and handle everything with modals
   return (
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
     >
-      <ScrollView 
+      <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
@@ -38,15 +113,17 @@ const SignUp = () => {
       >
         {/* Header */}
         <View style={styles.bannerContainer}>
-          <Image 
-            source={images.signUpCar} 
-            style={styles.bannerImage} 
-            resizeMode="cover" 
+          <Image
+            source={images.signUpCar}
+            style={styles.bannerImage}
+            resizeMode="cover"
           />
           <View style={styles.overlay} />
           <View style={styles.bannerTextContainer}>
             <Text style={styles.bannerTitle}>Create Account</Text>
-            <Text style={styles.bannerSubtitle}>Start your first ride today</Text>
+            <Text style={styles.bannerSubtitle}>
+              Start your first ride today
+            </Text>
           </View>
         </View>
 
@@ -78,10 +155,10 @@ const SignUp = () => {
               value={form.password}
               onChangeText={(value) => setForm({ ...form, password: value })}
             />
-            <CustomButton 
-              title="Sign Up" 
-              onPress={onSignUpPress} 
-              style={styles.signUpButton} 
+            <CustomButton
+              title="Sign Up"
+              onPress={onSignUpPress}
+              style={styles.signUpButton}
             />
           </View>
 
@@ -93,6 +170,66 @@ const SignUp = () => {
           </Link>
         </View>
       </ScrollView>
+
+      {/* Verification Modal */}
+      <ReactNativeModal
+        isVisible={verification.state === "pending"}
+        style={styles.modal}
+        backdropOpacity={0.6}
+        animationIn="fadeInUp"
+        animationOut="fadeOutDown"
+      >
+        <View style={styles.modalContainer}>
+          <Text style={styles.modalTitle}>Verification</Text>
+          <Text style={styles.modalSubtitle}>
+            We've sent a verification code to {form.email}.
+          </Text>
+          <InputField
+            style={[styles.verificationInput, { color: "#000000" }]}
+            label="Code"
+            icon={icons.lock}
+            placeholder="12345"
+            value={verification.code}
+            keyboardType="numeric"
+            onChangeText={(code) => setVerification({ ...verification, code })}
+          />
+
+          {verification.error && (
+            <Text style={styles.errorText}>{verification.error}</Text>
+          )}
+          <CustomButton
+            title="Verify Email"
+            onPress={onVerifyPress}
+            style={styles.modalButton}
+          />
+        </View>
+      </ReactNativeModal>
+
+      {/* Success Modal */}
+      <ReactNativeModal
+        isVisible={showSuccessModal}
+        style={styles.modal}
+        backdropOpacity={0.6}
+        animationIn="fadeInUp"
+        animationOut="fadeOutDown"
+        onBackdropPress={() => setShowSuccessModal(false)}
+      >
+        <View style={styles.successModalContainer}>
+          <Image source={images.check} style={styles.modalImage} />
+          <Text style={styles.successModalTitle}>Verified</Text>
+          <Text style={styles.successModalText}>
+            You have successfully verified your account.
+          </Text>
+          <CustomButton
+            title="Browse Home"
+            onPress={() => {
+              setShowSuccessModal(false);
+              router.push(`/(root)/(tabs)/home`);
+            }}
+            style={styles.modalButton}
+          />
+        </View>
+      </ReactNativeModal>
     </KeyboardAvoidingView>
   );
 };
@@ -133,7 +270,7 @@ const styles = StyleSheet.create({
     right: 20,
   },
   bannerTitle: {
-    fontSize: Platform.OS === 'ios' ? 30 : 28,
+    fontSize: Platform.OS === "ios" ? 30 : 28,
     fontWeight: "700",
     color: "#FFFFFF",
   },
@@ -172,6 +309,78 @@ const styles = StyleSheet.create({
   linkHighlight: {
     color: "#1E90FF",
     fontWeight: "600",
+    fontSize: 46,
+  },
+  // Modal styles
+  modal: {
+    margin: 0,
+    justifyContent: "flex-end",
+  },
+  modalContainer: {
+    backgroundColor: "#FFFFFF",
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingHorizontal: 24,
+    paddingVertical: 32,
+    paddingBottom: Platform.OS === "ios" ? 40 : 32,
+    minHeight: 300,
+  },
+  successModalContainer: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 24,
+    paddingHorizontal: 24,
+    paddingVertical: 32,
+    marginHorizontal: 20,
+    alignItems: "center",
+  },
+  modalTitle: {
+    fontSize: 24,
+    fontWeight: "700",
+    marginBottom: 8,
+    color: "#111827",
+  },
+  verificationInput: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E5E5E5",
+    borderRadius: 12,
+    padding: 16,
+    fontSize: 16,
+    color: "#000000",
+  },
+  modalSubtitle: {
+    fontSize: 16,
+    color: "#6B7280",
+    marginBottom: 24,
+    lineHeight: 22,
+  },
+  modalImage: {
+    width: 80,
+    height: 80,
+    marginBottom: 16,
+  },
+  successModalTitle: {
+    fontSize: 26,
+    fontWeight: "700",
+    marginBottom: 12,
+    color: "#111827",
+    textAlign: "center",
+  },
+  successModalText: {
+    textAlign: "center",
+    color: "#6B7280",
+    fontSize: 16,
+    lineHeight: 22,
+    marginBottom: 8,
+  },
+  modalButton: {
+    marginTop: 24,
+  },
+  errorText: {
+    color: "red",
+    fontSize: 14,
+    marginTop: 8,
+    marginBottom: 8,
   },
 });
 
