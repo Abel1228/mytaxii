@@ -18,6 +18,7 @@ import CustomButton from "../../components/CustomButton";
 import InputField from "../../components/InputField";
 import { icons, images } from "../../constants";
 import ReactNativeModal from "react-native-modal";
+import { fetchAPI } from "@/lib/fetch";
 
 const { width, height } = Dimensions.get("window");
 
@@ -73,6 +74,14 @@ const SignUp = () => {
       // and redirect the user
       if (signUpAttempt.status === "complete") {
         // todo create db user
+         await fetchAPI("/(api)/user", {
+          method: "POST",
+          body: JSON.stringify({
+            name: form.name,
+            email: form.email,
+            clerkId: signUpAttempt.createdUserId,
+          }),
+        });
         await setActive({ session: signUpAttempt.createdSessionId });
         setVerification({ ...verification, state: "success" });
         setShowSuccessModal(true);
