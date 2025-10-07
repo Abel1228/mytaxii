@@ -1,14 +1,18 @@
-import { Tabs } from "expo-router";
+import { useAuth } from "@clerk/clerk-expo";
+import { Redirect, Stack } from "expo-router";
 
-const TabLayout = () => {
+export default function RootLayout() {
+  const { isSignedIn } = useAuth();
+
+  // If user is not signed in, redirect to auth
+  if (!isSignedIn) {
+    return <Redirect href="/(auth)/welcome" />;
+  }
+
   return (
-    <Tabs>
-      <Tabs.Screen name="home" options={{ title: "Home" }} />
-      <Tabs.Screen name="rides" options={{ title: "Rides" }} />
-      <Tabs.Screen name="chat" options={{ title: "Chat" }} />
-      <Tabs.Screen name="profile" options={{ title: "Profile" }} />
-    </Tabs>
+    <Stack>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      {/* Add other authenticated screens here like find-ride, etc. */}
+    </Stack>
   );
 }
-
-export default TabLayout;
