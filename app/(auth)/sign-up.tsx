@@ -74,7 +74,7 @@ const SignUp = () => {
       // and redirect the user
       if (signUpAttempt.status === "complete") {
         // todo create db user
-         await fetchAPI("/(api)/user", {
+        await fetchAPI("/(api)/user", {
           method: "POST",
           body: JSON.stringify({
             name: form.name,
@@ -170,13 +170,11 @@ const SignUp = () => {
               style={styles.signUpButton}
             />
           </View>
-
-          <OAuth />
-
           <Link href="/sign-in" style={styles.linkText}>
             Already have an account?{" "}
             <Text style={styles.linkHighlight}>Log In</Text>
           </Link>
+          <OAuth />
         </View>
       </ScrollView>
 
@@ -318,7 +316,7 @@ const styles = StyleSheet.create({
   linkHighlight: {
     color: "#1E90FF",
     fontWeight: "600",
-    fontSize: 46,
+    fontSize: 16,
   },
   // Modal styles
   modal: {

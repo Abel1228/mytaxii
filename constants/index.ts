@@ -33,6 +33,7 @@ export const icons = {
   chevronRight: require("../assets/icons/chevronRight.png"),
   location: require("../assets/icons/location.png"),
   refresh: require("../assets/icons/refresh.png"),
+  send: require("../assets/icons/send.png"),
 
 };
 

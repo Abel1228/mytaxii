@@ -272,6 +272,7 @@ const styles = StyleSheet.create({
   },
   cancelButton: {
     flex: 1,
+    backgroundColor: '#f44336',
   },
   confirmButton: {
     flex: 2,
