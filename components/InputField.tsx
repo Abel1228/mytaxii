@@ -32,6 +32,7 @@ const InputField = ({
   iconStyle?: ImageStyle;
 }) => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
 
   // Only toggle if this input is meant for passwords
   const isPasswordField = secureTextEntry;
@@ -44,6 +45,12 @@ const InputField = ({
         {label ? (
           <Text style={[styles.label, labelStyle]}>{label}</Text>
         ) : null}
+        
+        <View style={[
+          styles.inputContainer,
+          isFocused && styles.inputFocused,
+          containerStyle
+        ]}>
           {icon && (
             <Image
               source={icon}
@@ -55,8 +62,9 @@ const InputField = ({
           <TextInput
             style={[styles.input, inputStyle as TextStyle]}
             secureTextEntry={isPasswordField && !isPasswordVisible}
-            
             placeholderTextColor="#9CA3AF"
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
             {...props}
           />
 
@@ -77,7 +85,7 @@ const InputField = ({
             </TouchableOpacity>
           )}
         </View>
-     
+      </View>
     </KeyboardAvoidingView>
   );
 };
@@ -92,42 +100,53 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginBottom: 6,
     color: "#111827",
+    fontFamily: "Jakarta-Medium",
   },
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F5F5F5",
-    borderRadius: 30,
+    backgroundColor: "#F8FAFC",
+    borderRadius: 16,
     borderWidth: 2,
-    borderColor: "#F5F5F5",
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    borderColor: "#F1F5F9",
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 1,
   },
   inputFocused: {
-    borderColor: "#2563EB",
+    borderColor: "#3B82F6",
     backgroundColor: "#FFFFFF",
-    shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
+    shadowColor: "#3B82F6",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 3,
   },
   icon: {
-    width: 24,
-    height: 24,
-    marginRight: 10,
-    opacity: 0.7,
+    width: 20,
+    height: 20,
+    marginRight: 12,
+    opacity: 0.6,
+    tintColor: "#6B7280",
   },
   showIcon: {
-    width: 22,
-    height: 22,
-    marginLeft: 10,
+    width: 20,
+    height: 20,
+    marginLeft: 12,
     opacity: 0.6,
+    tintColor: "#6B7280",
   },
   input: {
     flex: 1,
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: "500",
     color: "#1F2937",
+    fontFamily: "Jakarta-Regular",
+    padding: 0,
   },
 });
 

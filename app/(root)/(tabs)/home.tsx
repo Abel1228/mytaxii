@@ -158,16 +158,11 @@ const Home = () => {
   const handleQuickAction = (action: string) => {
     switch (action) {
       case "Book Ride":
-        router.push("/(root)/(tabs)/rides");
+        // router.push("/(root)/(tabs)/rides");
+         router.push("/find-ride");
         break;
       case "Ride History":
         router.push("/(root)/(tabs)/rides"); // or create a separate history screen
-        break;
-      case "Wallet":
-        // router.push("/(root)/wallet");
-        break;
-      case "Promotions":
-        // router.push("/(root)/promotions");
         break;
       default:
         break;
@@ -176,8 +171,7 @@ const Home = () => {
   const quickActions = [
     { icon: icons.car, label: "Book Ride", color: "#FF6B6B" },
     { icon: icons.clock, label: "Ride History", color: "#4ECDC4" },
-    { icon: icons.wallet, label: "Wallet", color: "#45B7D1" },
-    { icon: icons.star, label: "Promotions", color: "#FFA94D" },
+   
   ];
 
   return (
@@ -210,13 +204,10 @@ const Home = () => {
                 <Text style={styles.statNumber}>12</Text>
                 <Text style={styles.statLabel}>Rides</Text>
               </View>
+          
               <View style={styles.statItem}>
-                <Text style={styles.statNumber}>4.8</Text>
-                <Text style={styles.statLabel}>Rating</Text>
-              </View>
-              <View style={styles.statItem}>
-                <Text style={styles.statNumber}>$45</Text>
-                <Text style={styles.statLabel}>Saved</Text>
+                <Text style={styles.statNumber}>45 ETB</Text>
+                <Text style={styles.statLabel}>Paid</Text>
               </View>
             </View>
           </View>

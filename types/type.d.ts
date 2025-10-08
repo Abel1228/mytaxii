@@ -1,4 +1,5 @@
 import { TextInputProps, TouchableOpacityProps } from "react-native";
+import { ViewStyle, TextStyle, ImageStyle } from "react-native";
 
 export interface Driver {
   id: number;
@@ -155,4 +156,41 @@ export interface RideEstimate {
   duration: number; // in minutes
   packageType: "basic" | "premium" | "luxury";
   totalPrice: number;
+}
+export interface InputFieldProps extends TextInputProps {
+  label: string;
+  icon?: any;
+  secureTextEntry?: boolean;
+  labelStyle?: string | TextStyle;
+  containerStyle?: string | ViewStyle; // Fix: Allow both string and ViewStyle
+  inputStyle?: string | TextStyle;     // Fix: Allow both string and TextStyle
+  iconStyle?: string | ImageStyle;     // Fix: Allow both string and ImageStyle
+  className?: string;
+}
+
+export interface LocationStore {
+  userLatitude: number | null;
+  userLongitude: number | null;
+  userAddress: string | null;
+  destinationLatitude: number | null;
+  destinationLongitude: number | null;
+  destinationAddress: string | null;
+  setUserLocation: ({
+    latitude,
+    longitude,
+    address,
+  }: {
+    latitude: number;
+    longitude: number;
+    address: string;
+  }) => void;
+  setDestinationLocation: ({
+    latitude,
+    longitude,
+    address,
+  }: {
+    latitude?: number; // Make optional
+    longitude?: number; // Make optional  
+    address: string;
+  }) => void;
 }
