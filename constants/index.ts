@@ -30,6 +30,9 @@ export const icons = {
   wallet: require("../assets/icons/wallet.png"),
   check: require("../assets/icons/check.png"),
   logout: require("../assets/icons/logout.png"),
+  chevronRight: require("../assets/icons/chevronRight.png"),
+  location: require("../assets/icons/location.png"),
+  refresh: require("../assets/icons/refresh.png"),
 
 };
 

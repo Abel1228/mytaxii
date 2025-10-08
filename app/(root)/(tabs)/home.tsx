@@ -1,5 +1,6 @@
 import { icons } from "@/constants";
 import { useAuth, useUser } from "@clerk/clerk-expo";
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   Image,
@@ -10,11 +11,120 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import RideCard from "../../../components/RideCard";
+
+const recentRides = [
+  {
+    ride_id: "1",
+    origin_address: "Addis Ababa, Bole",
+    destination_address: "Adama, Oromia",
+    origin_latitude: 8.9806,
+    origin_longitude: 38.7578,
+    destination_latitude: 8.5461,
+    destination_longitude: 39.2694,
+    ride_time: 95,
+    fare_price: 850.0,
+    payment_status: "paid",
+    driver_id: 1,
+    user_id: "1",
+    created_at: "2024-08-12 08:30:20.620007",
+    driver: {
+      driver_id: "1",
+      first_name: "Abebe",
+      last_name: "Kebede",
+      profile_image_url:
+        "https://ucarecdn.com/6ea6d83d-ef1a-483f-9106-837a3a5b3f67/-/preview/1000x666/",
+      car_image_url:
+        "https://ucarecdn.com/a3872f80-c094-409c-82f8-c9ff38429327/-/preview/930x932/",
+      car_seats: 4,
+      rating: "4.80",
+    },
+  },
+  {
+    ride_id: "2",
+    origin_address: "Adama, City Center",
+    destination_address: "Bishoftu, Oromia",
+    origin_latitude: 8.5461,
+    origin_longitude: 39.2694,
+    destination_latitude: 8.7523,
+    destination_longitude: 38.9785,
+    ride_time: 45,
+    fare_price: 450.0,
+    payment_status: "paid",
+    driver_id: 2,
+    user_id: "1",
+    created_at: "2024-08-11 14:20:17.683046",
+    driver: {
+      driver_id: "2",
+      first_name: "Temesgen",
+      last_name: "Girma",
+      profile_image_url:
+        "https://ucarecdn.com/dae59f69-2c1f-48c3-a883-017bcf0f9950/-/preview/1000x666/",
+      car_image_url:
+        "https://ucarecdn.com/a2dc52b2-8bf7-4e49-9a36-3ffb5229ed02/-/preview/465x466/",
+      car_seats: 5,
+      rating: "4.60",
+    },
+  },
+  {
+    ride_id: "3",
+    origin_address: "Addis Ababa, Mexico",
+    destination_address: "Adama, Alemgena",
+    origin_latitude: 9.0054,
+    origin_longitude: 38.7636,
+    destination_latitude: 8.5461,
+    destination_longitude: 39.2694,
+    ride_time: 88,
+    fare_price: 780.0,
+    payment_status: "paid",
+    driver_id: 3,
+    user_id: "1",
+    created_at: "2024-08-10 10:15:01.809053",
+    driver: {
+      driver_id: "3",
+      first_name: "Mulu",
+      last_name: "Worku",
+      profile_image_url:
+        "https://ucarecdn.com/0330d85c-232e-4c30-bd04-e5e4d0e3d688/-/preview/826x822/",
+      car_image_url:
+        "https://ucarecdn.com/289764fb-55b6-4427-b1d1-f655987b4a14/-/preview/930x932/",
+      car_seats: 4,
+      rating: "4.90",
+    },
+  },
+  {
+    ride_id: "4",
+    origin_address: "Adama, Batu",
+    destination_address: "Mojo, Oromia",
+    origin_latitude: 8.5461,
+    origin_longitude: 39.2694,
+    destination_latitude: 8.5861,
+    destination_longitude: 39.12,
+    ride_time: 25,
+    fare_price: 280.0,
+    payment_status: "pending",
+    driver_id: 4,
+    user_id: "1",
+    created_at: "2024-08-12 16:45:54.297838",
+    driver: {
+      driver_id: "4",
+      first_name: "Hana",
+      last_name: "Mohammed",
+      profile_image_url:
+        "https://ucarecdn.com/0330d85c-232e-4c30-bd04-e5e4d0e3d688/-/preview/826x822/",
+      car_image_url:
+        "https://ucarecdn.com/289764fb-55b6-4427-b1d1-f655987b4a14/-/preview/930x932/",
+      car_seats: 6,
+      rating: "4.70",
+    },
+  },
+];
 
 const Home = () => {
   const { user } = useUser();
   const { signOut } = useAuth();
   const [greeting, setGreeting] = useState("Good Morning");
+  const router = useRouter();
   const handleSignOut = () => {
     signOut();
   };
@@ -43,6 +153,26 @@ const Home = () => {
 
     return () => clearInterval(interval);
   }, []);
+
+  // Add this function for quick actions
+  const handleQuickAction = (action: string) => {
+    switch (action) {
+      case "Book Ride":
+        router.push("/(root)/(tabs)/rides");
+        break;
+      case "Ride History":
+        router.push("/(root)/(tabs)/rides"); // or create a separate history screen
+        break;
+      case "Wallet":
+        // router.push("/(root)/wallet");
+        break;
+      case "Promotions":
+        // router.push("/(root)/promotions");
+        break;
+      default:
+        break;
+    }
+  };
   const quickActions = [
     { icon: icons.car, label: "Book Ride", color: "#FF6B6B" },
     { icon: icons.clock, label: "Ride History", color: "#4ECDC4" },
@@ -55,7 +185,7 @@ const Home = () => {
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent} // Added this
+        contentContainerStyle={styles.scrollContent}
       >
         {/* Header Section */}
         <View style={styles.header}>
@@ -97,7 +227,11 @@ const Home = () => {
           <Text style={styles.sectionTitle}>Quick Actions</Text>
           <View style={styles.actionsGrid}>
             {quickActions.map((action, index) => (
-              <TouchableOpacity key={index} style={styles.actionCard}>
+              <TouchableOpacity
+                key={index}
+                style={styles.actionCard}
+                onPress={() => handleQuickAction(action.label)}
+              >
                 <View
                   style={[styles.actionIcon, { backgroundColor: action.color }]}
                 >
@@ -156,7 +290,12 @@ const Home = () => {
             </View>
           </View>
         </View>
-
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Recent Rides</Text>
+          {recentRides.map((ride) => (
+            <RideCard key={ride.ride_id} ride={ride} />
+          ))}
+        </View>
         {/* Add some extra space at the bottom to ensure scrollability */}
         <View style={styles.bottomSpace} />
       </ScrollView>
@@ -342,7 +481,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   bottomSpace: {
-    height: 40, // Extra space to ensure scrollability
+    height: 40,
   },
 });
 

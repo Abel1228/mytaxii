@@ -1,6 +1,5 @@
 import React from "react";
-import { Image, Text, TouchableOpacity, View } from "react-native";
-
+import { Image, Text, TouchableOpacity, View, StyleSheet } from "react-native";
 import { icons } from "@/constants";
 import { formatTime } from "@/lib/utils";
 import { DriverCardProps } from "@/types/type";
@@ -9,46 +8,41 @@ const DriverCard = ({ item, selected, setSelected }: DriverCardProps) => {
   return (
     <TouchableOpacity
       onPress={setSelected}
-      className={`${
-        selected === item.id ? "bg-general-600" : "bg-white"
-      } flex flex-row items-center justify-between py-5 px-3 rounded-xl`}
+      style={[
+        styles.container,
+        selected === item.id ? styles.selected : styles.default
+      ]}
     >
       <Image
         source={{ uri: item.profile_image_url }}
-        className="w-14 h-14 rounded-full"
+        style={styles.driverImage}
       />
 
-      <View className="flex-1 flex flex-col items-start justify-center mx-3">
-        <View className="flex flex-row items-center justify-start mb-1">
-          <Text className="text-lg font-JakartaRegular">{item.title}</Text>
+      <View style={styles.infoContainer}>
+        <View style={styles.nameContainer}>
+          <Text style={styles.driverName}>{item.title}</Text>
 
-          <View className="flex flex-row items-center space-x-1 ml-2">
-            <Image source={icons.star} className="w-3.5 h-3.5" />
-            <Text className="text-sm font-JakartaRegular">4</Text>
+          <View style={styles.ratingContainer}>
+            <Image source={icons.star} style={styles.starIcon} />
+            <Text style={styles.rating}>4</Text>
           </View>
         </View>
 
-        <View className="flex flex-row items-center justify-start">
-          <View className="flex flex-row items-center">
-            <Image source={icons.dollar} className="w-4 h-4" />
-            <Text className="text-sm font-JakartaRegular ml-1">
-              ${item.price}
-            </Text>
+        <View style={styles.detailsContainer}>
+          <View style={styles.detailItem}>
+            <Image source={icons.dollar} style={styles.detailIcon} />
+            <Text style={styles.detailText}>${item.price}</Text>
           </View>
 
-          <Text className="text-sm font-JakartaRegular text-general-800 mx-1">
-            |
-          </Text>
+          <Text style={styles.separator}>|</Text>
 
-          <Text className="text-sm font-JakartaRegular text-general-800">
+          <Text style={styles.detailText}>
             {formatTime(item.time!)}
           </Text>
 
-          <Text className="text-sm font-JakartaRegular text-general-800 mx-1">
-            |
-          </Text>
+          <Text style={styles.separator}>|</Text>
 
-          <Text className="text-sm font-JakartaRegular text-general-800">
+          <Text style={styles.detailText}>
             {item.car_seats} seats
           </Text>
         </View>
@@ -56,11 +50,94 @@ const DriverCard = ({ item, selected, setSelected }: DriverCardProps) => {
 
       <Image
         source={{ uri: item.car_image_url }}
-        className="h-14 w-14"
+        style={styles.carImage}
         resizeMode="contain"
       />
     </TouchableOpacity>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 20,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    marginVertical: 4,
+  },
+  selected: {
+    backgroundColor: "#F8FAFC",
+  },
+  default: {
+    backgroundColor: "#FFFFFF",
+  },
+  driverImage: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+  },
+  infoContainer: {
+    flex: 1,
+    flexDirection: "column",
+    alignItems: "flex-start",
+    justifyContent: "center",
+    marginHorizontal: 12,
+  },
+  nameContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-start",
+    marginBottom: 4,
+  },
+  driverName: {
+    fontSize: 18,
+    fontFamily: "Jakarta-Regular",
+  },
+  ratingContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginLeft: 8,
+  },
+  starIcon: {
+    width: 14,
+    height: 14,
+  },
+  rating: {
+    fontSize: 14,
+    fontFamily: "Jakarta-Regular",
+    marginLeft: 2,
+  },
+  detailsContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-start",
+  },
+  detailItem: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  detailIcon: {
+    width: 16,
+    height: 16,
+  },
+  detailText: {
+    fontSize: 14,
+    fontFamily: "Jakarta-Regular",
+    marginLeft: 4,
+    color: "#6B7280",
+  },
+  separator: {
+    fontSize: 14,
+    fontFamily: "Jakarta-Regular",
+    color: "#6B7280",
+    marginHorizontal: 4,
+  },
+  carImage: {
+    height: 56,
+    width: 56,
+  },
+});
 
 export default DriverCard;

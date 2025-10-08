@@ -65,7 +65,7 @@ export interface ButtonProps extends TouchableOpacityProps {
 export interface GoogleInputProps {
   icon?: string;
   initialLocation?: string;
-  containerStyle?: string;
+  containerStyle?: string | ViewStyle;
   textInputBackgroundColor?: string;
   handlePress: ({
     latitude,
