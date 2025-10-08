@@ -137,3 +137,22 @@ export interface DriverCardProps {
   selected: number;
   setSelected: () => void;
 }
+
+
+export interface RidePackage {
+  id: number;
+  type: "basic" | "premium" | "luxury";
+  name: string;
+  description: string;
+  price_per_km: number;
+  estimated_time: number; // in minutes
+  car_seats: number;
+  features: string[];
+}
+
+export interface RideEstimate {
+  distance: number; // in km
+  duration: number; // in minutes
+  packageType: "basic" | "premium" | "luxury";
+  totalPrice: number;
+}

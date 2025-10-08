@@ -1,8 +1,8 @@
-import React from "react";
-import { Image, Text, TouchableOpacity, View, StyleSheet } from "react-native";
 import { icons } from "@/constants";
 import { formatTime } from "@/lib/utils";
 import { DriverCardProps } from "@/types/type";
+import React from "react";
+import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 const DriverCard = ({ item, selected, setSelected }: DriverCardProps) => {
   return (
@@ -31,7 +31,7 @@ const DriverCard = ({ item, selected, setSelected }: DriverCardProps) => {
         <View style={styles.detailsContainer}>
           <View style={styles.detailItem}>
             <Image source={icons.dollar} style={styles.detailIcon} />
-            <Text style={styles.detailText}>${item.price}</Text>
+            <Text style={styles.detailText}>{item.price} ETB </Text>
           </View>
 
           <Text style={styles.separator}>|</Text>
