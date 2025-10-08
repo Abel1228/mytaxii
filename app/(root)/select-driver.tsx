@@ -53,54 +53,108 @@ const MOCK_DRIVERS: MarkerData[] = [
   }
 ];
 
+// Package type mapping for display
+const PACKAGE_DISPLAY_NAMES = {
+  basic: "Basic Ride",
+  premium: "Premium Ride", 
+  luxury: "Luxury Ride"
+};
+
 const SelectDriver = () => {
-  const { packageId, estimatedPrice } = useLocalSearchParams();
+  const { packageId, packageType, estimatedPrice, distance, duration } = useLocalSearchParams();
   const { drivers, selectedDriver, setSelectedDriver, setDrivers } = useDriverStore();
   const { userAddress, destinationAddress } = useLocationStore();
-  const [selectedPackage, setSelectedPackage] = useState<any>(null);
 
   useEffect(() => {
-    // Set mock drivers
+    // Set mock drivers when component mounts
     setDrivers(MOCK_DRIVERS);
     
-    // In real app, fetch drivers based on package type and location
+    console.log('Select Driver Screen Loaded:', {
+      packageId,
+      packageType, 
+      estimatedPrice,
+      distance,
+      duration
+    });
   }, []);
 
   const handleConfirmRide = () => {
     if (selectedDriver) {
+      const selectedDriverInfo = drivers.find(driver => driver.id === selectedDriver);
+      
+      console.log('Ride confirmed:', {
+        package: packageType,
+        price: estimatedPrice,
+        driver: selectedDriverInfo?.title,
+        from: userAddress,
+        to: destinationAddress
+      });
+
       router.push({
         pathname: "/book-ride",
         params: { 
           packageId: packageId as string,
-          driverId: selectedDriver.toString() 
+          packageType: packageType as string,
+          estimatedPrice: estimatedPrice as string,
+          distance: distance as string,
+          duration: duration as string,
+          driverId: selectedDriver.toString(),
+          driverName: selectedDriverInfo?.title || 'Driver'
         }
       });
     }
   };
 
   const selectedDriverInfo = drivers.find(driver => driver.id === selectedDriver);
+  const packageDisplayName = PACKAGE_DISPLAY_NAMES[packageType as keyof typeof PACKAGE_DISPLAY_NAMES] || packageType;
 
   return (
     <RideLayout title="Choose Your Driver" snapPoints={["75%", "90%"]}>
       {/* Ride Summary */}
       <View style={styles.rideSummary}>
         <Text style={styles.summaryTitle}>Ride Summary</Text>
+        
+        {/* Package Info */}
+        <View style={styles.packageInfo}>
+          <Text style={styles.packageName}>{packageDisplayName}</Text>
+          <Text style={styles.packagePrice}>ETB {estimatedPrice}</Text>
+        </View>
+
+        {/* Route Info */}
         <View style={styles.route}>
-          <Text style={styles.location} numberOfLines={1}>
-            🟢 {userAddress || "Pickup"}
-          </Text>
-          <Text style={styles.location} numberOfLines={1}>
-            🔴 {destinationAddress || "Destination"}
+          <View style={styles.locationRow}>
+            <View style={[styles.dot, styles.pickupDot]} />
+            <Text style={styles.locationText} numberOfLines={1}>
+              {userAddress || "Pickup location"}
+            </Text>
+          </View>
+          <View style={styles.divider} />
+          <View style={styles.locationRow}>
+            <View style={[styles.dot, styles.destinationDot]} />
+            <Text style={styles.locationText} numberOfLines={1}>
+              {destinationAddress || "Destination"}
+            </Text>
+          </View>
+        </View>
+
+        {/* Distance & Duration */}
+        <View style={styles.distanceDuration}>
+          <Text style={styles.distanceDurationText}>
+            {distance} km • {duration} min
           </Text>
         </View>
-        <View style={styles.priceContainer}>
-          <Text style={styles.priceLabel}>Estimated Price:</Text>
-          <Text style={styles.price}>ETB {estimatedPrice}</Text>
-        </View>
+         <CustomButton
+              title={selectedDriver ? "Confirm Ride" : "Select a Driver"}
+              onPress={handleConfirmRide}
+              disabled={!selectedDriver}
+            />
       </View>
 
       {/* Available Drivers */}
-      <Text style={styles.driversTitle}>Available Drivers ({drivers.length})</Text>
+      <View style={styles.driversHeader}>
+        <Text style={styles.driversTitle}>Available Drivers</Text>
+        <Text style={styles.driversCount}>({drivers.length})</Text>
+      </View>
       
       <FlatList
         data={drivers}
@@ -120,13 +174,21 @@ const SelectDriver = () => {
                 <Text style={styles.selectedText}>
                   Selected: {selectedDriverInfo.title} • {selectedDriverInfo.time} min away
                 </Text>
+                <Text style={styles.selectedSubText}>
+                  {selectedDriverInfo.car_seats} seats • ⭐ {selectedDriverInfo.rating}
+                </Text>
               </View>
             )}
-            <CustomButton
-              title={selectedDriver ? "Confirm Ride" : "Select a Driver"}
-              onPress={handleConfirmRide}
-              disabled={!selectedDriver}
-            />
+            
+           
+            
+            {/* Back to Packages Option */}
+            <TouchableOpacity 
+              style={styles.backButton}
+              onPress={() => router.back()}
+            >
+              <Text style={styles.backButtonText}>← Choose Different Package</Text>
+            </TouchableOpacity>
           </View>
         )}
       />
@@ -147,35 +209,81 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     color: '#1f2937',
   },
-  route: {
-    marginBottom: 12,
-  },
-  location: {
-    fontSize: 14,
-    fontFamily: 'Jakarta-Regular',
-    color: '#4b5563',
-    marginBottom: 4,
-  },
-  priceContainer: {
+  packageInfo: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginBottom: 12,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e7eb',
   },
-  priceLabel: {
-    fontSize: 14,
-    fontFamily: 'Jakarta-Medium',
-    color: '#6b7280',
+  packageName: {
+    fontSize: 16,
+    fontFamily: 'Jakarta-SemiBold',
+    color: '#3b82f6',
   },
-  price: {
+  packagePrice: {
     fontSize: 18,
     fontFamily: 'Jakarta-Bold',
     color: '#059669',
   },
+  route: {
+    marginBottom: 12,
+  },
+  locationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginRight: 12,
+  },
+  pickupDot: {
+    backgroundColor: '#10b981',
+  },
+  destinationDot: {
+    backgroundColor: '#ef4444',
+  },
+  locationText: {
+    flex: 1,
+    fontSize: 14,
+    fontFamily: 'Jakarta-Regular',
+    color: '#4b5563',
+  },
+  divider: {
+    width: 1,
+    height: 12,
+    backgroundColor: '#d1d5db',
+    marginLeft: 4,
+    marginBottom: 8,
+  },
+  distanceDuration: {
+    marginTop: 8,
+  },
+  distanceDurationText: {
+    fontSize: 14,
+    fontFamily: 'Jakarta-Medium',
+    color: '#6b7280',
+  },
+  driversHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
   driversTitle: {
     fontSize: 18,
     fontFamily: 'Jakarta-SemiBold',
-    marginBottom: 16,
     color: '#1f2937',
+  },
+  driversCount: {
+    fontSize: 14,
+    fontFamily: 'Jakarta-Medium',
+    color: '#6b7280',
   },
   footer: {
     marginTop: 20,
@@ -190,8 +298,26 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: 'Jakarta-Medium',
     color: '#1e40af',
-    textAlign: 'center',
+    marginBottom: 4,
+  },
+  selectedSubText: {
+    fontSize: 12,
+    fontFamily: 'Jakarta-Regular',
+    color: '#374151',
+  },
+  backButton: {
+    padding: 12,
+    alignItems: 'center',
+    marginTop: 12,
+  },
+  backButtonText: {
+    fontSize: 14,
+    fontFamily: 'Jakarta-Medium',
+    color: '#6b7280',
   },
 });
+
+// Add TouchableOpacity import at the top
+import { TouchableOpacity } from 'react-native';
 
 export default SelectDriver;

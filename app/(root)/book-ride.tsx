@@ -14,19 +14,40 @@ import {
   View,
   ActivityIndicator,
 } from "react-native";
+import { useLocalSearchParams, router } from "expo-router";
 
 const BookRide = () => {
   const { user } = useUser();
   const { userAddress, destinationAddress } = useLocationStore();
   const { drivers, selectedDriver } = useDriverStore();
+  
+  // Get data from package and driver selection
+  const { 
+    packageId, 
+    packageType, 
+    estimatedPrice, 
+    distance, 
+    duration,
+    driverId,
+    driverName 
+  } = useLocalSearchParams();
+  
   const [cardNumber, setCardNumber] = useState("");
   const [expiryDate, setExpiryDate] = useState("");
   const [cvv, setCvv] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // Safe filtering with fallback
+  // Package type display names
+  const PACKAGE_DISPLAY_NAMES = {
+    basic: "Basic Ride",
+    premium: "Premium Ride", 
+    luxury: "Luxury Ride"
+  };
+
+  // Safe filtering with fallback - use driverId from params or selectedDriver from store
+  const currentDriverId = driverId ? parseInt(driverId as string) : selectedDriver;
   const driverDetails = drivers?.filter(
-    (driver) => +driver.id === selectedDriver
+    (driver) => driver.id === currentDriverId
   )?.[0];
 
   // If no driver is selected or drivers data is not loaded
@@ -41,7 +62,7 @@ const BookRide = () => {
     );
   }
 
-  if (!selectedDriver || !driverDetails) {
+  if (!currentDriverId || !driverDetails) {
     return (
       <RideLayout title="Book Ride">
         <View style={styles.errorContainer}>
@@ -49,6 +70,12 @@ const BookRide = () => {
           <Text style={styles.errorSubtext}>
             Please go back and select a driver first
           </Text>
+          <TouchableOpacity 
+            style={styles.backButton}
+            onPress={() => router.back()}
+          >
+            <Text style={styles.backButtonText}>← Go Back</Text>
+          </TouchableOpacity>
         </View>
       </RideLayout>
     );
@@ -67,76 +94,108 @@ const BookRide = () => {
       setIsProcessing(false);
       Alert.alert(
         "Payment Successful!",
-        `Your ride with ${driverDetails?.title} has been confirmed!`,
+        `Your ${PACKAGE_DISPLAY_NAMES[packageType as keyof typeof PACKAGE_DISPLAY_NAMES] || packageType} ride with ${driverDetails?.title} has been confirmed!`,
         [
           {
             text: "OK",
-            onPress: () => console.log("Ride booked successfully"),
+            onPress: () => {
+              console.log("Ride booked successfully", {
+                package: packageType,
+                price: estimatedPrice,
+                driver: driverDetails.title,
+                from: userAddress,
+                to: destinationAddress
+              });
+              // Navigate to home or ride tracking screen
+              router.push("/(root)/(tabs)/home");
+
+            },
           },
         ]
       );
     }, 2000);
   };
 
+  const packageDisplayName = PACKAGE_DISPLAY_NAMES[packageType as keyof typeof PACKAGE_DISPLAY_NAMES] || packageType;
+
   return (
-    <RideLayout title="Book Ride">
+    <RideLayout title="Confirm Your Ride">
       <View style={styles.container}>
-        <Text style={styles.title}>Ride Information</Text>
+        <Text style={styles.title}>Ride Summary</Text>
 
-        <View style={styles.driverInfo}>
-          <Image
-            source={{ uri: driverDetails?.profile_image_url }}
-            style={styles.driverImage}
-          />
+        {/* Package and Driver Info */}
+        <View style={styles.summaryCard}>
+          <View style={styles.packageInfo}>
+            <Text style={styles.packageName}>{packageDisplayName}</Text>
+            <Text style={styles.packagePrice}>ETB {estimatedPrice}</Text>
+          </View>
 
-          <View style={styles.driverDetails}>
-            <Text style={styles.driverName}>{driverDetails?.title}</Text>
-
-            <View style={styles.ratingContainer}>
-              <Image
-                source={icons.star}
-                style={styles.starIcon}
-                resizeMode="contain"
-              />
-              <Text style={styles.rating}>{driverDetails?.rating}</Text>
+          <View style={styles.driverInfo}>
+            <Image
+              source={{ uri: driverDetails?.profile_image_url }}
+              style={styles.driverImage}
+            />
+            <View style={styles.driverDetails}>
+              <Text style={styles.driverName}>{driverDetails?.title}</Text>
+              <View style={styles.ratingContainer}>
+                <Image
+                  source={icons.star}
+                  style={styles.starIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.rating}>{driverDetails?.rating}</Text>
+              </View>
             </View>
           </View>
         </View>
 
+        {/* Ride Details */}
         <View style={styles.rideDetails}>
           <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Ride Price</Text>
-            <Text style={styles.detailValuePrice}>
-              ETB {driverDetails?.price}
-            </Text>
+            <Text style={styles.detailLabel}>Package Type</Text>
+            <Text style={styles.detailValue}>{packageDisplayName}</Text>
           </View>
 
           <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Pickup Time</Text>
-            <Text style={styles.detailValue}>
-              {formatTime(driverDetails?.time!)}
-            </Text>
+            <Text style={styles.detailLabel}>Total Distance</Text>
+            <Text style={styles.detailValue}>{distance} km</Text>
+          </View>
+
+          <View style={styles.detailRow}>
+            <Text style={styles.detailLabel}>Estimated Time</Text>
+            <Text style={styles.detailValue}>{duration} minutes</Text>
           </View>
 
           <View style={styles.detailRow}>
             <Text style={styles.detailLabel}>Car Seats</Text>
             <Text style={styles.detailValue}>{driverDetails?.car_seats}</Text>
           </View>
+
+          <View style={[styles.detailRow, styles.totalRow]}>
+            <Text style={styles.totalLabel}>Total Price</Text>
+            <Text style={styles.totalPrice}>ETB {estimatedPrice}</Text>
+          </View>
         </View>
 
+        {/* Route Information */}
         <View style={styles.locationContainer}>
+          <Text style={styles.locationTitle}>Your Route</Text>
           <View style={styles.locationRow}>
-            <Image source={icons.to} style={styles.locationIcon} />
-            <Text style={styles.locationText}>{userAddress}</Text>
+            <View style={[styles.dot, styles.pickupDot]} />
+            <Text style={styles.locationText} numberOfLines={2}>
+              {userAddress || "Pickup location"}
+            </Text>
           </View>
-
+          <View style={styles.divider} />
           <View style={styles.locationRow}>
-            <Image source={icons.point} style={styles.locationIcon} />
-            <Text style={styles.locationText}>{destinationAddress}</Text>
+            <View style={[styles.dot, styles.destinationDot]} />
+            <Text style={styles.locationText} numberOfLines={2}>
+              {destinationAddress || "Destination"}
+            </Text>
           </View>
         </View>
 
-        {/* Fake Payment Section */}
+        {/* Payment Section */}
         <View style={styles.paymentContainer}>
           <Text style={styles.paymentTitle}>Payment Details</Text>
 
@@ -186,7 +245,7 @@ const BookRide = () => {
             <Text style={styles.payButtonText}>
               {isProcessing
                 ? "Processing..."
-                : `Pay ETB ${driverDetails?.price}`}
+                : `Pay ETB ${estimatedPrice}`}
             </Text>
           </TouchableOpacity>
 
@@ -206,103 +265,151 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontFamily: "Jakarta-SemiBold",
-    marginBottom: 12,
+    marginBottom: 16,
+    color: "#1f2937",
+  },
+  summaryCard: {
+    backgroundColor: '#f8fafc',
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 20,
+  },
+  packageInfo: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e7eb',
+  },
+  packageName: {
+    fontSize: 16,
+    fontFamily: 'Jakarta-SemiBold',
+    color: '#3b82f6',
+  },
+  packagePrice: {
+    fontSize: 18,
+    fontFamily: 'Jakarta-Bold',
+    color: '#059669',
   },
   driverInfo: {
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 40,
-  },
-  driverImage: {
-    width: 112,
-    height: 112,
-    borderRadius: 56,
-  },
-  driverDetails: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    marginTop: 20,
+  },
+  driverImage: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+  },
+  driverDetails: {
+    flex: 1,
+    marginLeft: 12,
   },
   driverName: {
-    fontSize: 18,
+    fontSize: 16,
     fontFamily: "Jakarta-SemiBold",
+    marginBottom: 4,
   },
   ratingContainer: {
     flexDirection: "row",
     alignItems: "center",
-    marginLeft: 8,
   },
   starIcon: {
-    width: 20,
-    height: 20,
+    width: 16,
+    height: 16,
   },
   rating: {
-    fontSize: 18,
+    fontSize: 14,
     fontFamily: "Jakarta-Regular",
-    marginLeft: 2,
+    marginLeft: 4,
+    color: '#6b7280',
   },
   rideDetails: {
-    flexDirection: "column",
-    width: "100%",
-    alignItems: "flex-start",
-    justifyContent: "center",
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 24,
     backgroundColor: "#F8FAFC",
-    marginTop: 20,
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 20,
   },
   detailRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    width: "100%",
+    paddingVertical: 8,
     borderBottomWidth: 1,
     borderBottomColor: "#E5E7EB",
-    paddingVertical: 12,
+  },
+  totalRow: {
+    borderBottomWidth: 0,
+    marginTop: 8,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: "#E5E7EB",
   },
   detailLabel: {
-    fontSize: 18,
+    fontSize: 14,
     fontFamily: "Jakarta-Regular",
+    color: "#6b7280",
   },
   detailValue: {
-    fontSize: 18,
-    fontFamily: "Jakarta-Regular",
+    fontSize: 14,
+    fontFamily: "Jakarta-Medium",
+    color: "#1f2937",
   },
-  detailValuePrice: {
+  totalLabel: {
+    fontSize: 16,
+    fontFamily: "Jakarta-SemiBold",
+    color: "#1f2937",
+  },
+  totalPrice: {
     fontSize: 18,
-    fontFamily: "Jakarta-Regular",
-    color: "#0CC25F",
+    fontFamily: "Jakarta-Bold",
+    color: "#059669",
   },
   locationContainer: {
-    flexDirection: "column",
-    width: "100%",
-    alignItems: "flex-start",
-    justifyContent: "center",
-    marginTop: 20,
+    backgroundColor: "#F8FAFC",
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 20,
+  },
+  locationTitle: {
+    fontSize: 16,
+    fontFamily: "Jakarta-SemiBold",
+    marginBottom: 12,
+    color: "#1f2937",
   },
   locationRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "flex-start",
-    width: "100%",
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: "#D1D5DB",
-    paddingVertical: 12,
+    marginBottom: 8,
   },
-  locationIcon: {
-    width: 24,
-    height: 24,
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginRight: 12,
+  },
+  pickupDot: {
+    backgroundColor: '#10b981',
+  },
+  destinationDot: {
+    backgroundColor: '#ef4444',
   },
   locationText: {
-    fontSize: 18,
+    flex: 1,
+    fontSize: 14,
     fontFamily: "Jakarta-Regular",
-    marginLeft: 8,
+    color: "#4b5563",
+  },
+  divider: {
+    width: 1,
+    height: 12,
+    backgroundColor: '#d1d5db',
+    marginLeft: 4,
+    marginBottom: 8,
   },
   paymentContainer: {
-    marginTop: 30,
+    marginTop: 10,
   },
   inputContainer: {
     marginBottom: 16,
@@ -354,6 +461,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontFamily: "Jakarta-SemiBold",
     marginBottom: 16,
+    color: "#1f2937",
   },
   loadingContainer: {
     flex: 1,
@@ -364,6 +472,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     fontSize: 16,
     color: "#6B7280",
+    fontFamily: "Jakarta-Medium",
   },
   errorContainer: {
     flex: 1,
@@ -381,6 +490,18 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#6B7280",
     textAlign: "center",
+    fontFamily: "Jakarta-Regular",
+    marginBottom: 20,
+  },
+  backButton: {
+    padding: 12,
+    backgroundColor: '#3b82f6',
+    borderRadius: 8,
+  },
+  backButtonText: {
+    color: 'white',
+    fontSize: 14,
+    fontFamily: 'Jakarta-Medium',
   },
 });
 
