@@ -24,7 +24,8 @@ const FindRide = () => {
 
   const handleFindRide = () => {
     if (userAddress && destinationAddress) {
-      router.push("/confirm-ride");
+      // router.push("/confirm-ride");
+       router.push("/select-package");
     } else {
       Alert.alert(
         "Missing Information",

@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   bannerContainer: {
     position: "relative",
     width: width,
-    height: height * 0.3, // Responsive height
+    height: height * 0.3, 
     maxHeight: 280,
   },
   bannerImage: {
